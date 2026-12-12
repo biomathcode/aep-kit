@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aep-kit • Project example</title>
+  <style>
+    body {
+      margin: 8vh auto;
+      max-width: 740px;
+      padding: 0 18px;
+      background: #151618;
+      color: #f2f3f4;
+      font: 16px system-ui;
+    }
+    p {
+      color: #bcbfc9;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      box-sizing: border-box;
+      border-radius: 7px;
+      border: 1px solid #44474c;
+      background: #26282d;
+      color: inherit;
+      padding: 10px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      color: #171819;
+      border: 0;
+      background: #cefa7e;
+    }
+    section {
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+  </style>
+  <h1>aep-kit</h1>
+  <p>Open a project locally or create a two-second vector animation.</p>
+  <input aria-label="Open binary project" id="file" type="file" accept=".aep" />
+  <button id="create">Create example</button>
+  <p id="status" role="status"></p>
+  <section hidden id="edit">
+    <label
+      >Composition
+      <select id="comp"></select
+    ></label>
+    <label>Name <input id="name" maxlength="120" /></label>
+    <button id="save">Export copy</button>
+    <pre id="layers"></pre>
+  </section>
+  <script src="../dist/aep-kit.global.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let project;
+    function display() {
+      const c = project.compositions[+$('comp').value];
+      $('name').value = c.name;
+      $('layers').textContent = JSON.stringify(c, null, 2);
+    }
+    async function openBytes(job) {
+      $('edit').hidden = true;
+      $('status').textContent = 'Loading…';
+      try {
+        project = AepKit.parseAep(await job);
+        $('comp').replaceChildren(
+          ...project.compositions.map((c, i) => new Option(c.name || 'Untitled', String(i))),
+        );
+        if (!project.compositions.length) throw Error('No compositions found.');
+        $('status').textContent = 'Project ready';
+        display();
+        $('edit').hidden = false;
+      } catch (e) {
+        $('status').textContent = e.message;
+      }
+    }
+    $('file').onchange = () => {
+      if ($('file').files[0]) openBytes($('file').files[0].arrayBuffer());
+    };
+    $('create').onclick = () =>
+      openBytes(
+        AepKit.writeAep(
+          {
+            fps: 30,
+            scenes: [{ title: 'Travel', from: 0, to: 59 }],
+            frame: (i) => [
+              ['ededed', 'd4d4d4'],
+              ['fb3640', [280 + i * 12, 360, 85]],
+            ],
+          },
+          { name: 'Travel' },
+        ),
+      );
+    $('comp').onchange = display;
+    $('save').onclick = () => {
+      try {
+        const i = +$('comp').value;
+        if (project.compositions[i].name !== $('name').value)
+          AepKit.renameComposition(project, i, $('name').value);
+        $('comp').selectedOptions[0].textContent = $('name').value;
+        const blob = new Blob([AepKit.serializeAep(project)], { type: 'application/octet-stream' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'project-copy.aep';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        display();
+      } catch (e) {
+        $('status').textContent = e.message;
+      }
+    };
+  </script>
+</html>

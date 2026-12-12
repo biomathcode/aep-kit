@@ -1,0 +1,65 @@
+{
+  "name": "@biomathcode/aep-kit",
+  "version": "0.1.0",
+  "description": "Read, inspect, rename and re-encode binary After Effects projects, or create animated shape projects from vector frames.",
+  "keywords": [
+    "aep",
+    "after-effects",
+    "motion-graphics",
+    "svg",
+    "rifx"
+  ],
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./reader": {
+      "import": {
+        "types": "./dist/aep-reader.d.ts",
+        "default": "./dist/aep-reader.js"
+      },
+      "require": {
+        "types": "./dist/aep-reader.d.cts",
+        "default": "./dist/aep-reader.cjs"
+      }
+    },
+    "./browser": "./dist/aep-kit.global.js",
+    "./package.json": "./package.json"
+  },
+  "unpkg": "dist/aep-kit.global.js",
+  "jsdelivr": "dist/aep-kit.global.js",
+  "sideEffects": [
+    "./dist/aep-kit.global.js"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "licenses",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build.mjs",
+    "test": "npm run build && node test/kit.mjs",
+    "prepack": "npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "svgpath": "2.7.2"
+  }
+}
