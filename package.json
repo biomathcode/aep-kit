@@ -1,6 +1,6 @@
 {
   "name": "@biomathcode/aep-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read, inspect, rename and re-encode binary After Effects projects, or create animated shape projects from vector frames.",
   "keywords": [
     "aep",
@@ -45,6 +45,9 @@
   ],
   "files": [
     "dist",
+    "src",
+    "scripts",
+    "test",
     "README.md",
     "licenses",
     "examples"
